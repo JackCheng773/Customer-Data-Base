@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Customer Database</title>
+    <link rel="stylesheet" href="/styles.css" />
+  </head>
+  <body>
+    <main class="container">
+      <header class="page-header">
+        <h1>Customer Database Dashboard</h1>
+        <p class="muted">
+          Primary key format: <code>[0-9a-f]{16}-[0-9a-f]{32}</code>
+        </p>
+      </header>
+
+      <% if (message) { %>
+      <section class="notice <%= messageType === 'error' ? 'error' : 'success' %>">
+        <%= message %>
+      </section>
+      <% } %>
+
+      <section class="card">
+        <h2>Create Record</h2>
+        <form action="/records/create" method="post" class="form-grid">
+          <% if (customColumns.length === 0) { %>
+          <p class="muted">No custom fields yet. Create a field below, then add data here.</p>
+          <% } %>
+
+          <% customColumns.forEach((column) => { %>
+          <label>
+            <span><%= column.name %> (<%= column.type %>)</span>
+            <% const sqlType = (column.type || 'TEXT').toUpperCase(); %>
+            <input
+              type="<%= sqlType === 'INTEGER' || sqlType === 'REAL' || sqlType === 'NUMERIC' ? 'number' : 'text' %>"
+              name="<%= column.name %>"
+              step="<%= sqlType === 'REAL' || sqlType === 'NUMERIC' ? 'any' : '1' %>"
+            />
+          </label>
+          <% }) %>
+
+          <button type="submit">Create Record</button>
+        </form>
+      </section>
+
+      <section class="card">
+        <h2>Add New Field</h2>
+        <form action="/fields/add" method="post" class="inline-form">
+          <label>
+            <span>Field Name</span>
+            <input type="text" name="fieldName" placeholder="example_field" required pattern="[A-Za-z][A-Za-z0-9_]*" />
+          </label>
+          <label>
+            <span>Field Type</span>
+            <select name="fieldType">
+              <option value="TEXT">TEXT</option>
+              <option value="INTEGER">INTEGER</option>
+              <option value="REAL">REAL</option>
+              <option value="NUMERIC">NUMERIC</option>
+              <option value="BLOB">BLOB</option>
+            </select>
+          </label>
+          <button type="submit">Add Field</button>
+        </form>
+      </section>
+
+      <section class="card">
+        <h2>Rename Existing Field</h2>
+        <form action="/fields/rename" method="post" class="inline-form">
+          <label>
+            <span>Current Field</span>
+            <select name="oldName" <%= customColumns.length === 0 ? 'disabled' : '' %>>
+              <% customColumns.forEach((column) => { %>
+              <option value="<%= column.name %>"><%= column.name %></option>
+              <% }) %>
+            </select>
+          </label>
+          <label>
+            <span>New Field Name</span>
+            <input type="text" name="newName" placeholder="renamed_field" required pattern="[A-Za-z][A-Za-z0-9_]*" />
+          </label>
+          <button type="submit" <%= customColumns.length === 0 ? 'disabled' : '' %>>Rename Field</button>
+        </form>
+      </section>
+
+      <section class="card">
+        <h2>Records</h2>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <% columns.forEach((column) => { %>
+                <th><%= column.name %></th>
+                <% }) %>
+                <th>actions</th>
+              </tr>
+            </thead>
+            <tbody>
+              <% if (records.length === 0) { %>
+              <tr>
+                <td colspan="<%= columns.length + 1 %>" class="muted">No records yet.</td>
+              </tr>
+              <% } %>
+
+              <% records.forEach((record) => { %>
+              <tr>
+                <% columns.forEach((column) => { %>
+                <td><%= record[column.name] ?? '-' %></td>
+                <% }) %>
+                <td>
+                  <div class="actions">
+                    <a href="/records/<%= record.uuid %>/edit">Edit</a>
+                    <form action="/records/<%= record.uuid %>/delete" method="post" onsubmit="return confirm('Delete this record?');">
+                      <button type="submit" class="linklike danger">Delete</button>
+                    </form>
+                  </div>
+                </td>
+              </tr>
+              <% }) %>
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+  </body>
+</html>

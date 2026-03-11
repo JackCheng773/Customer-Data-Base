@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Edit Record</title>
+    <link rel="stylesheet" href="/styles.css" />
+  </head>
+  <body>
+    <main class="container narrow">
+      <header class="page-header">
+        <h1>Edit Record</h1>
+        <p class="muted">
+          UUID: <code><%= record.uuid %></code>
+        </p>
+      </header>
+
+      <% if (message) { %>
+      <section class="notice <%= messageType === 'error' ? 'error' : 'success' %>">
+        <%= message %>
+      </section>
+      <% } %>
+
+      <section class="card">
+        <form action="/records/<%= record.uuid %>/update" method="post" class="form-grid">
+          <% if (customColumns.length === 0) { %>
+          <p class="muted">No editable custom fields exist for this record.</p>
+          <% } %>
+
+          <% customColumns.forEach((column) => { %>
+          <label>
+            <span><%= column.name %> (<%= column.type %>)</span>
+            <% const sqlType = (column.type || 'TEXT').toUpperCase(); %>
+            <input
+              type="<%= sqlType === 'INTEGER' || sqlType === 'REAL' || sqlType === 'NUMERIC' ? 'number' : 'text' %>"
+              name="<%= column.name %>"
+              value="<%= record[column.name] ?? '' %>"
+              step="<%= sqlType === 'REAL' || sqlType === 'NUMERIC' ? 'any' : '1' %>"
+            />
+          </label>
+          <% }) %>
+
+          <button type="submit">Update Record</button>
+        </form>
+      </section>
+
+      <section class="card">
+        <h2>Metadata</h2>
+        <p><strong>Created:</strong> <%= record.created_at %></p>
+        <p><strong>Updated:</strong> <%= record.updated_at %></p>
+      </section>
+
+      <a class="back-link" href="/">Back to dashboard</a>
+    </main>
+  </body>
+</html>

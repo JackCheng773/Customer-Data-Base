@@ -1,0 +1,25 @@
+{
+  "name": "customer-data-base",
+  "version": "1.0.0",
+  "description": "Customer database dashboard with dynamic fields and structured UUID keys",
+  "main": "src/server.js",
+  "scripts": {
+    "dev": "node --watch src/server.js",
+    "start": "node src/server.js",
+    "pm2:start": "pm2 start ecosystem.config.js --env production",
+    "pm2:restart": "pm2 restart customer-db-app",
+    "pm2:stop": "pm2 stop customer-db-app",
+    "pm2:save": "pm2 save"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "dependencies": {
+    "better-sqlite3": "^12.6.2",
+    "dotenv": "^17.3.1",
+    "ejs": "^4.0.1",
+    "express": "^5.2.1",
+    "pm2": "^6.0.14"
+  }
+}
